@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Révision EFM - Gestion de la Maintenance (Plasturgie)</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-light: #1e6fb8;
+      --accent: #f59e0b;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    header h1 { font-size: 1.6rem; margin-bottom: 0.3rem; }
+    header p { opacity: 0.9; font-size: 0.95rem; }
+
+    .audio-bar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0.7rem 1rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .audio-bar button {
+      padding: 0.45rem 0.9rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: transform 0.1s;
+    }
+
+    .audio-bar button:active { transform: scale(0.96); }
+    .btn-stop { background: var(--danger); color: white; }
+    .btn-rate { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 0.65rem 1.2rem;
+      border: 2px solid var(--primary);
+      background: white;
+      color: var(--primary);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto 3rem;
+      padding: 0 1rem;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin-bottom: 1.2rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.8rem;
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 0.5rem;
+    }
+
+    .card-header h2 { font-size: 1.2rem; color: var(--primary); }
+
+    .speak-btn {
+      background: var(--accent);
+      color: #1e293b;
+      border: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .speak-btn:hover { background: #d97706; color: white; }
+
+    .formula-box {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary);
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+      margin: 0.7rem 0;
+      font-family: Consolas, monospace;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .example-box {
+      background: #fefce8;
+      border-left: 4px solid var(--accent);
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+      margin-top: 0.7rem;
+      font-size: 0.93rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8rem 0;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.6rem;
+      text-align: left;
+    }
+
+    th { background: var(--primary); color: white; }
+    tr:nth-child(even) { background: #f8fafc; }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem; }
+    input[type="number"] {
+      width: 100%;
+      padding: 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.65rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover { background: var(--primary-light); }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    .result-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 0.8rem;
+      text-align: center;
+    }
+
+    .result-box .val { font-size: 1.4rem; font-weight: 800; color: var(--success); }
+    .result-box .lbl { font-size: 0.8rem; color: var(--muted); }
+
+    .sol-btn {
+      background: var(--bg);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-top: 0.7rem;
+    }
+
+    .solution {
+      display: none;
+      margin-top: 0.8rem;
+      padding: 0.9rem;
+      background: #f8fafc;
+      border-left: 4px solid var(--success);
+      border-radius: 6px;
+    }
+
+    .quiz-q {
+      margin-bottom: 1.2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quiz-opt {
+      display: block;
+      margin: 0.4rem 0;
+      padding: 0.55rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      background: white;
+    }
+
+    .quiz-opt:hover { background: #f1f5f9; }
+    .quiz-opt.correct { background: #dcfce7; border-color: var(--success); font-weight: 600; }
+    .quiz-opt.wrong { background: #fee2e2; border-color: var(--danger); }
+
+    #quiz-score {
+      font-size: 1.2rem;
+      font-weight: 800;
+      text-align: center;
+      margin-top: 1rem;
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Révision EFM — Gestion de la Maintenance</h1>
+  <p>Spécialité Plasturgie & Presse à Injecter • Avec Audio Français (TTS)</p>
+</header>
+
+<div class="audio-bar">
+  <span><strong>Audio FR :</strong></span>
+  <button class="btn-stop" onclick="stopSpeech()">⏹ Stop</button>
+  <button class="btn-rate" onclick="setRate(0.85)">Lent (0.85x)</button>
+  <button class="btn-rate" onclick="setRate(1)">Normal (1x)</button>
+  <button class="btn-rate" onclick="setRate(1.15)">Rapide (1.15x)</button>
+  <span id="speech-status" style="font-size:0.82rem;color:var(--muted);">Prêt</span>
+</div>
+
+<nav>
+  <button class="tab-btn active" onclick="showTab('cours', this)">1. Cours Simplifié</button>
+  <button class="tab-btn" onclick="showTab('outils', this)">2. GMAO & Outils</button>
+  <button class="tab-btn" onclick="showTab('exercices', this)">3. Exercices + Calculateur</button>
+  <button class="tab-btn" onclick="showTab('qcm', this)">4. QCM Type EFM</button>
+</nav>
+
+<main>
+  <!-- SECTION 1: COURS -->
+  <section id="cours" class="section active">
+    <div class="card">
+      <div class="card-header">
+        <h2>A. Types de Maintenance (NF EN 13306)</h2>
+        <button class="speak-btn" onclick="speakSection('txt-types')">🔊 Écouter en FR</button>
+      </div>
+      <div id="txt-types">
+        <p><strong>1. Maintenance Corrective :</strong> Intervention après l'apparition d'une panne.</p>
+        <ul style="margin-left:1.3rem;margin-bottom:0.5rem;">
+          <li><strong>Palliative (Dépannage) :</strong> Remise en état provisoire pour relancer la production rapidement.</li>
+          <li><strong>Curative (Réparation) :</strong> Remise en état définitive et conforme aux performances d'origine.</li>
+        </ul>
+        <p><strong>2. Maintenance Préventive :</strong> Intervention avant la panne pour réduire le risque de défaillance.</p>
+        <ul style="margin-left:1.3rem;">
+          <li><strong>Systématique :</strong> Selon un échéancier fixe (heures, nombre de cycles, mois).</li>
+          <li><strong>Conditionnelle :</strong> Selon l'état réel surveillé par capteurs (température huile, vibrations, pression).</li>
+          <li><strong>Prédictive (Prévisionnelle) :</strong> Analyse des tendances pour prévoir la date de panne.</li>
+        </ul>
+        <div class="example-box">
+          <strong>Exemple atelier (Presse à injecter) :</strong> Changer l'huile hydraulique toutes les 4000 heures est une maintenance <strong>préventive systématique</strong>. Remplacer un joint de vérin qui fuit juste pour finir le lot puis programmer le démontage complet est d'abord <strong>palliative</strong>, puis <strong>curative</strong>.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>B. Les 5 Niveaux de Maintenance</h2>
+        <button class="speak-btn" onclick="speakSection('txt-niveaux')">🔊 Écouter en FR</button>
+      </div>
+      <div id="txt-niveaux">
+        <table>
+          <thead>
+            <tr><th>Niveau</th><th>Action type</th><th>Qui intervient ?</th><th>Exemple Plasturgie</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Niveau 1</strong></td><td>Réglages simples, sans démontage</td><td>Opérateur</td><td>Nettoyage trémie, vérification niveau huile</td></tr>
+            <tr><td><strong>Niveau 2</strong></td><td>Dépannage par échange standard</td><td>Technicien habilité</td><td>Remplacement d'un fusible ou d'un thermocouple</td></tr>
+            <tr><td><strong>Niveau 3</strong></td><td>Identification et diagnostic de panne</td><td>Technicien spécialisé</td><td>Remplacement d'un distributeur hydraulique</td></tr>
+            <tr><td><strong>Niveau 4</strong></td><td>Travaux importants, révisions</td><td>Équipe maintenance</td><td>Révision complète de l'unité de fermeture</td></tr>
+            <tr><td><strong>Niveau 5</strong></td><td>Rénovation / Reconstruction</td><td>Constructeur</td><td>Rénovation générale de la presse à injecter</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>C. Indicateurs Clés (KPI) — Incontournables à l'EFM</h2>
+        <button class="speak-btn" onclick="speakSection('txt-kpi')">🔊 Écouter en FR</button>
+      </div>
+      <div id="txt-kpi">
+        <div class="formula-box">MTBF = Temps total de bon fonctionnement (TBF) / Nombre de pannes (N)</div>
+        <div class="formula-box">MTTR = Temps total d'arrêt technique (TA) / Nombre de pannes (N)</div>
+        <div class="formula-box">Disponibilité (D) = MTBF / (MTBF + MTTR)  (en %)</div>
+        <div class="formula-box">TRS (OEE) = Disponibilité × Performance × Qualité</div>
+        <p style="font-size:0.92rem;"><strong>À retenir :</strong> Plus le <strong>MTBF</strong> est grand, plus la machine est <em>fiable</em>. Plus le <strong>MTTR</strong> est petit, plus la machine est <em>maintenable</em>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: GMAO & OUTILS -->
+  <section id="outils" class="section">
+    <div class="card">
+      <div class="card-header">
+        <h2>A. Circuit d'Intervention & GMAO</h2>
+        <button class="speak-btn" onclick="speakSection('txt-gmao')">🔊 Écouter en FR</button>
+      </div>
+      <div id="txt-gmao">
+        <p>Dans une entreprise structurée, chaque panne suit un circuit clair enregistré dans la <strong>GMAO</strong> (Gestion de Maintenance Assistée par Ordinateur) :</p>
+        <ol style="margin-left:1.3rem;margin-top:0.5rem;">
+          <li><strong>DI (Demande d'Intervention) :</strong> Émise par la production lorsqu'une anomalie est détectée.</li>
+          <li><strong>OT / BT (Ordre / Bon de Travail) :</strong> Émis par le service maintenance pour planifier et affecter le technicien.</li>
+          <li><strong>RI (Rapport d'Intervention) :</strong> Rempli après réparation (cause, durée, pièces utilisées).</li>
+          <li><strong>Historique :</strong> Mise à jour du dossier machine pour calculer le MTBF, le MTTR et le Pareto.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>B. Outils d'Analyse de Pannes</h2>
+        <button class="speak-btn" onclick="speakSection('txt-outils')">🔊 Écouter en FR</button>
+      </div>
+      <div id="txt-outils">
+        <p><strong>1. Diagramme de Pareto (ABC / 80-20) :</strong> Classe les pannes par ordre décroissant d'heures d'arrêt. 20% des causes provoquent souvent 80% des arrêts.</p>
+        <p style="margin-top:0.5rem;"><strong>2. Diagramme d'Ishikawa (5M) :</strong> Classe les causes possibles en 5 familles : <em>Main-d'œuvre, Matière, Matériel, Méthode, Milieu</em>.</p>
+        <p style="margin-top:0.5rem;"><strong>3. Les 5 Pourquoi :</strong> Poser la question "Pourquoi ?" cinq fois de suite pour remonter à la cause racine (ex : défaut de bavure sur pièce injectée).</p>
+        <p style="margin-top:0.5rem;"><strong>4. AMDEC :</strong> Évalue la criticité d'une défaillance avec la formule :</p>
+        <div class="formula-box">Criticité (C) = Fréquence (F) × Gravité (G) × Non-détection (D)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>C. Gestion du Stock (Pièces de Rechange)</h2>
+        <button class="speak-btn" onclick="speakSection('txt-stock')">🔊 Écouter en FR</button>
+      </div>
+      <div id="txt-stock">
+        <ul style="margin-left:1.3rem;">
+          <li><strong>Stock de sécurité (Ss) :</strong> Quantité tampon pour éviter la rupture en cas de retard fournisseur.</li>
+          <li><strong>Stock d'alerte (Sa) / Point de commande :</strong> Niveau qui déclenche la commande d'approvisionnement.</li>
+          <li><strong>Classification ABC :</strong> Classe A = pièces très chères/critiques (suivi strict), Classe C = petites pièces bon marché (vis, joints standards).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: EXERCICES & CALCULATEUR -->
+  <section id="exercices" class="section">
+    <div class="card">
+      <div class="card-header">
+        <h2>Calculateur Rapide MTBF / MTTR / Disponibilité</h2>
+      </div>
+      <div class="calc-grid">
+        <div>
+          <label>Temps total de fonctionnement (h)</label>
+          <input type="number" id="c-tbf" value="480" min="0">
+        </div>
+        <div>
+          <label>Temps total d'arrêt pannes (h)</label>
+          <input type="number" id="c-ta" value="20" min="0">
+        </div>
+        <div>
+          <label>Nombre de pannes (N)</label>
+          <input type="number" id="c-n" value="4" min="1">
+        </div>
+      </div>
+      <button class="btn-primary" onclick="calcKPI()">Calculer les indicateurs</button>
+      <div class="result-grid" id="calc-results"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Exercice Type EFM (Presse à Injecter 250T)</h2>
+        <button class="speak-btn" onclick="speakSection('txt-exo1')">🔊 Écouter l'énoncé</button>
+      </div>
+      <div id="txt-exo1">
+        <p>Pendant un mois de production, une presse à injecter a été ouverte <strong>500 heures</strong>. Elle a subi <strong>5 pannes</strong> entraînant les arrêts suivants : 3h, 2h, 5h, 4h et 6h.</p>
+        <p style="margin-top:0.4rem;"><strong>Questions :</strong> Calculer le temps total d'arrêt, le temps de bon fonctionnement, le MTBF, le MTTR et la Disponibilité intrinsèque (D).</p>
+      </div>
+      <button class="sol-btn" onclick="toggleSol('sol1')">Voir la correction détaillée</button>
+      <div id="sol1" class="solution">
+        <p>1. <strong>Temps total d'arrêt (TA)</strong> = 3 + 2 + 5 + 4 + 6 = <strong>20 heures</strong></p>
+        <p>2. <strong>Temps de bon fonctionnement (TBF)</strong> = 500 − 20 = <strong>480 heures</strong></p>
+        <p>3. <strong>MTBF</strong> = 480 / 5 = <strong>96 heures</strong></p>
+        <p>4. <strong>MTTR</strong> = 20 / 5 = <strong>4 heures</strong></p>
+        <p>5. <strong>Disponibilité (D)</strong> = 96 / (96 + 4) = 96 / 100 = <strong>0,96 soit 96%</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: QCM -->
+  <section id="qcm" class="section">
+    <div class="card">
+      <div class="card-header">
+        <h2>QCM de Révision Rapide (Type EFM)</h2>
+      </div>
+      <div id="quiz-container"></div>
+      <button class="btn-primary" onclick="checkQuiz()">Corriger le QCM</button>
+      <div id="quiz-score"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  let speechRate = 1;
+
+  function setRate(r) {
+    speechRate = r;
+    document.getElementById('speech-status').textContent = `Vitesse : ${r}x`;
+  }
+
+  function stopSpeech() {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      document.getElementById('speech-status').textContent = 'Arrêté';
+    }
+  }
+
+  function speakSection(id) {
+    if (!('speechSynthesis' in window)) {
+      alert("La synthèse vocale n'est pas supportée par ce navigateur.");
+      return;
+    }
+    stopSpeech();
+    const el = document.getElementById(id);
+    const text = el.innerText.replace(/\s+/g, ' ').trim();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'fr-FR';
+    utter.rate = speechRate;
+    const voices = window.speechSynthesis.getVoices();
+    const frVoice = voices.find(v => v.lang.startsWith('fr'));
+    if (frVoice) utter.voice = frVoice;
+    utter.onstart = () => document.getElementById('speech-status').textContent = 'Lecture en cours...';
+    utter.onend = () => document.getElementById('speech-status').textContent = 'Terminé';
+    window.speechSynthesis.speak(utter);
+  }
+
+  function showTab(id, btn) {
+    stopSpeech();
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function toggleSol(id) {
+    const el = document.getElementById(id);
+    el.style.display = el.style.display === 'block' ? 'none' : 'block';
+  }
+
+  function calcKPI() {
+    const tbf = parseFloat(document.getElementById('c-tbf').value) || 0;
+    const ta = parseFloat(document.getElementById('c-ta').value) || 0;
+    const n = parseFloat(document.getElementById('c-n').value) || 1;
+    const mtbf = tbf / n;
+    const mttr = ta / n;
+    const disp = (mtbf + mttr) > 0 ? (mtbf / (mtbf + mttr)) * 100 : 0;
+
+    document.getElementById('calc-results').innerHTML = `
+      <div class="result-box"><div class="val">${mtbf.toFixed(1)} h</div><div class="lbl">MTBF (Fiabilité)</div></div>
+      <div class="result-box"><div class="val">${mttr.toFixed(1)} h</div><div class="lbl">MTTR (Maintenabilité)</div></div>
+      <div class="result-box"><div class="val">${disp.toFixed(2)} %</div><div class="lbl">Disponibilité (D)</div></div>
+    `;
+  }
+
+  const questions = [
+    {
+      q: "1. Changer l'huile hydraulique d'une presse toutes les 4000 heures est une maintenance :",
+      opts: ["Corrective palliative", "Préventive systématique", "Préventive conditionnelle", "Corrective curative"],
+      ans: 1
+    },
+    {
+      q: "2. Quel indicateur mesure la maintenabilité d'un équipement ?",
+      opts: ["MTBF", "TRS", "MTTR", "Criticité"],
+      ans: 2
+    },
+    {
+      q: "3. Quel est le bon ordre du circuit d'intervention en GMAO ?",
+      opts: ["BT → DI → RI", "DI → BT → RI", "RI → DI → BT", "DI → RI → BT"],
+      ans: 1
+    },
+    {
+      q: "4. Dans l'AMDEC, la formule de la Criticité (C) est :",
+      opts: ["C = F + G + D", "C = F × G / D", "C = F × G × D", "C = MTBF / MTTR"],
+      ans: 2
+    },
+    {
+      q: "5. Le nettoyage de la trémie et la vérification visuelle du niveau d'huile par l'opérateur correspondent au :",
+      opts: ["Niveau 1", "Niveau 2", "Niveau 3", "Niveau 4"],
+      ans: 0
+    }
+  ];
+
+  function renderQuiz() {
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = questions.map((item, i) => `
+      <div class="quiz-q" id="q-${i}">
+        <p><strong>${item.q}</strong></p>
+        ${item.opts.map((opt, j) => `
+          <label class="quiz-opt">
+            <input type="radio" name="q${i}" value="${j}"> ${opt}
+          </label>
+        `).join('')}
+      </div>
+    `).join('');
+  }
+
+  function checkQuiz() {
+    let score = 0;
+    questions.forEach((item, i) => {
+      const selected = document.querySelector(`input[name="q${i}"]:checked`);
+      const labels = document.querySelectorAll(`#q-${i} .quiz-opt`);
+      labels.forEach(l => l.classList.remove('correct', 'wrong'));
+      labels[item.ans].classList.add('correct');
+      if (selected) {
+        if (parseInt(selected.value) === item.ans) score++;
+        else labels[parseInt(selected.value)].classList.add('wrong');
+      }
+    });
+    document.getElementById('quiz-score').textContent = `Score : ${score} / ${questions.length}`;
+  }
+
+  renderQuiz();
+  calcKPI();
+</script>
+
+</body>
+</html>
